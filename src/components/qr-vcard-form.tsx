@@ -14,23 +14,23 @@ type Props = {
   onDataChange: (data: string) => void;
 };
 
+const vCardSchema = z.object({
+  firstName: z.string().min(1, "El nombre es requerido"),
+  lastName: z.string().optional(),
+  organization: z.string().optional(),
+  title: z.string().optional(),
+  phone: z.string().optional(),
+  email: z.string().email({ message: "Email inválido" }).optional().or(z.literal('')),
+  website: z.string().url({ message: "URL inválida" }).optional().or(z.literal('')),
+  address: z.string().optional(),
+  city: z.string().optional(),
+  zip: z.string().optional(),
+  country: z.string().optional(),
+});
+
+type VCardData = z.infer<typeof vCardSchema>;
+
 export function QrVcardForm({ onDataChange }: Props) {
-  const vCardSchema = z.object({
-    firstName: z.string().min(1, "El nombre es requerido"),
-    lastName: z.string().optional(),
-    organization: z.string().optional(),
-    title: z.string().optional(),
-    phone: z.string().optional(),
-    email: z.string().email({ message: "Email inválido" }).optional().or(z.literal('')),
-    website: z.string().url({ message: "URL inválida" }).optional().or(z.literal('')),
-    address: z.string().optional(),
-    city: z.string().optional(),
-    zip: z.string().optional(),
-    country: z.string().optional(),
-  });
-
-  type VCardData = z.infer<typeof vCardSchema>;
-
   const defaultValues: VCardData = {
     firstName: "John",
     lastName: "Doe",
@@ -44,12 +44,6 @@ export function QrVcardForm({ onDataChange }: Props) {
     zip: "12345",
     country: "USA",
   };
-
-  const form = useForm<VCardData>({
-    resolver: zodResolver(vCardSchema),
-    defaultValues,
-    mode: "onChange"
-  });
 
   const formatVCard = (data: VCardData): string => {
     let vCardString = "BEGIN:VCARD\nVERSION:3.0\n";
@@ -67,6 +61,12 @@ export function QrVcardForm({ onDataChange }: Props) {
     return vCardString;
   }
 
+  const form = useForm<VCardData>({
+    resolver: zodResolver(vCardSchema),
+    defaultValues,
+    mode: "onChange"
+  });
+
   useEffect(() => {
     const subscription = form.watch((values) => {
       onDataChange(formatVCard(values as VCardData));
@@ -75,7 +75,7 @@ export function QrVcardForm({ onDataChange }: Props) {
     onDataChange(formatVCard(form.getValues()));
     return () => subscription.unsubscribe();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form, onDataChange]);
+  }, [form.watch, onDataChange, form]);
   
   return (
     <Form {...form}>
