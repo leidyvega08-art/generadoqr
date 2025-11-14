@@ -69,24 +69,26 @@ export function QrVcardForm({ onDataChange }: Props) {
   const watchedValues = form.watch();
 
   useEffect(() => {
-    onDataChange(formatVCard(watchedValues));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [watchedValues]);
-
-  useEffect(() => {
     onDataChange(formatVCard(form.getValues()));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    const subscription = form.watch(() => {
+      onDataChange(formatVCard(form.getValues()));
+    });
+    return () => subscription.unsubscribe();
+  }, [form, onDataChange]);
+
   return (
-    <Card className="border-none shadow-none">
-      <CardHeader>
-        <CardTitle>vCard</CardTitle>
-        <CardDescription>Crea un QR con tu información de contacto.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Form {...form}>
-          <form className="space-y-4">
+    <Form {...form}>
+      <form>
+        <Card className="border-none shadow-none">
+          <CardHeader>
+            <CardTitle>vCard</CardTitle>
+            <CardDescription>Crea un QR con tu información de contacto.</CardDescription>
+          </CardHeader>
+          <CardContent>
             <ScrollArea className="h-[400px] pr-4">
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
@@ -106,9 +108,9 @@ export function QrVcardForm({ onDataChange }: Props) {
                 <FormField control={form.control} name="country" render={({ field }) => ( <FormItem><FormLabel>País</FormLabel><FormControl><Input placeholder="EE. UU." {...field} /></FormControl><FormMessage /></FormItem> )} />
               </div>
             </ScrollArea>
-          </form>
-        </Form>
-      </CardContent>
-    </Card>
+          </CardContent>
+        </Card>
+      </form>
+    </Form>
   );
 }
