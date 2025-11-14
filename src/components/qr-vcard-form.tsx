@@ -124,7 +124,7 @@ export function QrVcardForm({ onDataChange }: Props) {
     onDataChange(formatVCard(form.getValues()));
     return () => subscription.unsubscribe();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onDataChange]);
+  }, []);
 
 
   return (
@@ -193,5 +193,3 @@ export function QrVcardForm({ onDataChange }: Props) {
     </Form>
   );
 }
-
-    
