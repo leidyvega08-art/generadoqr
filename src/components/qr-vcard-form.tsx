@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "./ui/form";
 import { ScrollArea } from "./ui/scroll-area";
+import { Textarea } from "./ui/textarea";
 
 type Props = {
   onDataChange: (data: string) => void;
@@ -68,10 +69,10 @@ export function QrVcardForm({ onDataChange }: Props) {
   const watchedValues = form.watch();
 
   useEffect(() => {
-    const vcardString = formatVCard(watchedValues);
-    onDataChange(vcardString);
-  }, [watchedValues, onDataChange]);
-  
+    onDataChange(formatVCard(watchedValues));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [watchedValues]);
+
   useEffect(() => {
     onDataChange(formatVCard(form.getValues()));
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -86,7 +87,7 @@ export function QrVcardForm({ onDataChange }: Props) {
       <CardContent>
         <Form {...form}>
           <form className="space-y-4">
-            <ScrollArea className="h-80 pr-4">
+            <ScrollArea className="h-[400px] pr-4">
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <FormField control={form.control} name="firstName" render={({ field }) => ( <FormItem><FormLabel>Nombre</FormLabel><FormControl><Input placeholder="John" {...field} /></FormControl><FormMessage /></FormItem> )} />
@@ -95,9 +96,9 @@ export function QrVcardForm({ onDataChange }: Props) {
                 <FormField control={form.control} name="organization" render={({ field }) => ( <FormItem><FormLabel>Organización</FormLabel><FormControl><Input placeholder="Tu empresa" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="title" render={({ field }) => ( <FormItem><FormLabel>Cargo</FormLabel><FormControl><Input placeholder="Tu cargo" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="phone" render={({ field }) => ( <FormItem><FormLabel>Teléfono</FormLabel><FormControl><Input placeholder="+1 123 456 7890" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                <FormField control={form.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="email@example.com" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <FormField control={form.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="email@example.com" {...field} /></FormControl><FormMessage /></FormMessage> )} />
                 <FormField control={form.control} name="website" render={({ field }) => ( <FormItem><FormLabel>Sitio Web</FormLabel><FormControl><Input placeholder="https://example.com" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                <FormField control={form.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Dirección</FormLabel><FormControl><Input placeholder="123 Calle Falsa" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <FormField control={form.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Dirección</FormLabel><FormControl><Textarea placeholder="123 Calle Falsa" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <div className="grid grid-cols-2 gap-4">
                   <FormField control={form.control} name="city" render={({ field }) => ( <FormItem><FormLabel>Ciudad</FormLabel><FormControl><Input placeholder="Springfield" {...field} /></FormControl><FormMessage /></FormItem> )} />
                   <FormField control={form.control} name="zip" render={({ field }) => ( <FormItem><FormLabel>Cód. Postal</FormLabel><FormControl><Input placeholder="12345" {...field} /></FormControl><FormMessage /></FormItem> )} />
