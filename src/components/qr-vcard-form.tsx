@@ -14,7 +14,8 @@ type Props = {
   onDataChange: (data: string) => void;
 };
 
-const vCardSchema = z.object({
+export function QrVcardForm({ onDataChange }: Props) {
+  const vCardSchema = z.object({
     firstName: z.string().min(1, "El nombre es requerido"),
     lastName: z.string().optional(),
     organization: z.string().optional(),
@@ -26,11 +27,11 @@ const vCardSchema = z.object({
     city: z.string().optional(),
     zip: z.string().optional(),
     country: z.string().optional(),
-});
+  });
 
-type VCardData = z.infer<typeof vCardSchema>;
+  type VCardData = z.infer<typeof vCardSchema>;
 
-const defaultValues: VCardData = {
+  const defaultValues: VCardData = {
     firstName: "John",
     lastName: "Doe",
     organization: "Firebase Studio",
@@ -42,9 +43,15 @@ const defaultValues: VCardData = {
     city: "Anytown",
     zip: "12345",
     country: "USA",
-};
+  };
 
-const formatVCard = (data: VCardData): string => {
+  const form = useForm<VCardData>({
+    resolver: zodResolver(vCardSchema),
+    defaultValues,
+    mode: "onChange"
+  });
+
+  const formatVCard = (data: VCardData): string => {
     let vCardString = "BEGIN:VCARD\nVERSION:3.0\n";
     vCardString += `N:${data.lastName || ""};${data.firstName}\n`;
     vCardString += `FN:${data.firstName} ${data.lastName || ""}\n`;
@@ -58,14 +65,7 @@ const formatVCard = (data: VCardData): string => {
     }
     vCardString += "END:VCARD";
     return vCardString;
-}
-
-export function QrVcardForm({ onDataChange }: Props) {
-  const form = useForm<VCardData>({
-    resolver: zodResolver(vCardSchema),
-    defaultValues,
-    mode: "onChange"
-  });
+  }
 
   useEffect(() => {
     const subscription = form.watch((values) => {
