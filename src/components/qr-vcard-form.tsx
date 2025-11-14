@@ -61,7 +61,6 @@ const formatVCard = (data: VCardData): string => {
 }
 
 export function QrVcardForm({ onDataChange }: Props) {
-
   const form = useForm<VCardData>({
     resolver: zodResolver(vCardSchema),
     defaultValues,
@@ -77,7 +76,7 @@ export function QrVcardForm({ onDataChange }: Props) {
     return () => subscription.unsubscribe();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form, onDataChange]);
-
+  
   return (
     <Form {...form}>
       <form>
@@ -98,7 +97,7 @@ export function QrVcardForm({ onDataChange }: Props) {
                 <FormField control={form.control} name="phone" render={({ field }) => ( <FormItem><FormLabel>Teléfono</FormLabel><FormControl><Input placeholder="+1 123 456 7890" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="email@example.com" {...field} /></FormControl><FormMessage /></FormMessage> )} />
                 <FormField control={form.control} name="website" render={({ field }) => ( <FormItem><FormLabel>Sitio Web</FormLabel><FormControl><Input placeholder="https://example.com" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                <FormField control={form.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Dirección</FormLabel><FormControl><Textarea placeholder="123 Calle Falsa" {...field} /></FormControl><FormMessage /></FormItem> )} />
+                <FormField control={form.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Dirección</FormLabel><FormControl><Textarea placeholder="123 Calle Falsa" {...field} /></FormControl><FormMessage /></FormMessage> )} />
                 <div className="grid grid-cols-2 gap-4">
                   <FormField control={form.control} name="city" render={({ field }) => ( <FormItem><FormLabel>Ciudad</FormLabel><FormControl><Input placeholder="Springfield" {...field} /></FormControl><FormMessage /></FormItem> )} />
                   <FormField control={form.control} name="zip" render={({ field }) => ( <FormItem><FormLabel>Cód. Postal</FormLabel><FormControl><Input placeholder="12345" {...field} /></FormControl><FormMessage /></FormItem> )} />
