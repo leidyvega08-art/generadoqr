@@ -59,7 +59,7 @@ export function QrVcardForm({ onDataChange }: Props) {
     }
     vCardString += "END:VCARD";
     return vCardString;
-  }
+  };
 
   const form = useForm<VCardData>({
     resolver: zodResolver(vCardSchema),
@@ -75,7 +75,7 @@ export function QrVcardForm({ onDataChange }: Props) {
     onDataChange(formatVCard(form.getValues()));
     return () => subscription.unsubscribe();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form.watch, onDataChange, form]);
+  }, [form, onDataChange]);
   
   return (
     <Form {...form}>
