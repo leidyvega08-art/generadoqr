@@ -5,10 +5,10 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "./ui/form";
-import { ScrollArea } from "./ui/scroll-area";
-import { Textarea } from "./ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { ScrollArea } from "@/components/ui/scroll-area";
+import { Textarea } from "@/components/ui/textarea";
 
 type Props = {
   onDataChange: (data: string) => void;
@@ -30,37 +30,38 @@ const vCardSchema = z.object({
 
 type VCardData = z.infer<typeof vCardSchema>;
 
+const defaultValues: VCardData = {
+  firstName: "John",
+  lastName: "Doe",
+  organization: "Firebase Studio",
+  title: "Developer",
+  phone: "+11234567890",
+  email: "john.doe@example.com",
+  website: "https://firebasestudio.com",
+  address: "123 Main St",
+  city: "Anytown",
+  zip: "12345",
+  country: "USA",
+};
+
+const formatVCard = (data: VCardData): string => {
+  let vCardString = "BEGIN:VCARD\nVERSION:3.0\n";
+  vCardString += `N:${data.lastName || ""};${data.firstName}\n`;
+  vCardString += `FN:${data.firstName} ${data.lastName || ""}\n`;
+  if (data.organization) vCardString += `ORG:${data.organization}\n`;
+  if (data.title) vCardString += `TITLE:${data.title}\n`;
+  if (data.phone) vCardString += `TEL;TYPE=WORK,VOICE:${data.phone}\n`;
+  if (data.email) vCardString += `EMAIL:${data.email}\n`;
+  if (data.website) vCardString += `URL:${data.website}\n`;
+  if (data.address || data.city || data.zip || data.country) {
+    vCardString += `ADR;TYPE=WORK:;;${data.address || ""};${data.city || ""};;${data.zip || ""};${data.country || ""}\n`;
+  }
+  vCardString += "END:VCARD";
+  return vCardString;
+};
+
+
 export function QrVcardForm({ onDataChange }: Props) {
-  const defaultValues: VCardData = {
-    firstName: "John",
-    lastName: "Doe",
-    organization: "Firebase Studio",
-    title: "Developer",
-    phone: "+11234567890",
-    email: "john.doe@example.com",
-    website: "https://firebasestudio.com",
-    address: "123 Main St",
-    city: "Anytown",
-    zip: "12345",
-    country: "USA",
-  };
-
-  const formatVCard = (data: VCardData): string => {
-    let vCardString = "BEGIN:VCARD\nVERSION:3.0\n";
-    vCardString += `N:${data.lastName || ""};${data.firstName}\n`;
-    vCardString += `FN:${data.firstName} ${data.lastName || ""}\n`;
-    if (data.organization) vCardString += `ORG:${data.organization}\n`;
-    if (data.title) vCardString += `TITLE:${data.title}\n`;
-    if (data.phone) vCardString += `TEL;TYPE=WORK,VOICE:${data.phone}\n`;
-    if (data.email) vCardString += `EMAIL:${data.email}\n`;
-    if (data.website) vCardString += `URL:${data.website}\n`;
-    if (data.address || data.city || data.zip || data.country) {
-      vCardString += `ADR;TYPE=WORK:;;${data.address || ""};${data.city || ""};;${data.zip || ""};${data.country || ""}\n`;
-    }
-    vCardString += "END:VCARD";
-    return vCardString;
-  };
-
   const form = useForm<VCardData>({
     resolver: zodResolver(vCardSchema),
     defaultValues,
@@ -71,11 +72,10 @@ export function QrVcardForm({ onDataChange }: Props) {
     const subscription = form.watch((values) => {
       onDataChange(formatVCard(values as VCardData));
     });
-    // Set initial value
     onDataChange(formatVCard(form.getValues()));
     return () => subscription.unsubscribe();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form, onDataChange]);
+  }, [form.watch, onDataChange, form]);
   
   return (
     <Form {...form}>
