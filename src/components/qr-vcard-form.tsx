@@ -15,36 +15,20 @@ type Props = {
 };
 
 const vCardSchema = z.object({
-  firstName: z.string().min(1, "El nombre es requerido"),
-  lastName: z.string().optional(),
-  organization: z.string().optional(),
-  title: z.string().optional(),
-  phone: z.string().optional(),
-  email: z.string().email({ message: "Email inválido" }).optional().or(z.literal('')),
-  website: z.string().url({ message: "URL inválida" }).optional().or(z.literal('')),
-  address: z.string().optional(),
-  city: z.string().optional(),
-  zip: z.string().optional(),
-  country: z.string().optional(),
+    firstName: z.string().min(1, "El nombre es requerido"),
+    lastName: z.string().optional(),
+    organization: z.string().optional(),
+    title: z.string().optional(),
+    phone: z.string().optional(),
+    email: z.string().email({ message: "Email inválido" }).optional().or(z.literal('')),
+    website: z.string().url({ message: "URL inválida" }).optional().or(z.literal('')),
+    address: z.string().optional(),
+    city: z.string().optional(),
+    zip: z.string().optional(),
+    country: z.string().optional(),
 });
 
 type VCardData = z.infer<typeof vCardSchema>;
-
-function formatVCard(data: VCardData): string {
-  let vCardString = "BEGIN:VCARD\nVERSION:3.0\n";
-  vCardString += `N:${data.lastName || ""};${data.firstName}\n`;
-  vCardString += `FN:${data.firstName} ${data.lastName || ""}\n`;
-  if (data.organization) vCardString += `ORG:${data.organization}\n`;
-  if (data.title) vCardString += `TITLE:${data.title}\n`;
-  if (data.phone) vCardString += `TEL;TYPE=WORK,VOICE:${data.phone}\n`;
-  if (data.email) vCardString += `EMAIL:${data.email}\n`;
-  if (data.website) vCardString += `URL:${data.website}\n`;
-  if (data.address || data.city || data.zip || data.country) {
-    vCardString += `ADR;TYPE=WORK:;;${data.address || ""};${data.city || ""};;${data.zip || ""};${data.country || ""}\n`;
-  }
-  vCardString += "END:VCARD";
-  return vCardString;
-}
 
 const defaultValues: VCardData = {
     firstName: "John",
@@ -60,24 +44,38 @@ const defaultValues: VCardData = {
     country: "USA",
 };
 
+const formatVCard = (data: VCardData): string => {
+    let vCardString = "BEGIN:VCARD\nVERSION:3.0\n";
+    vCardString += `N:${data.lastName || ""};${data.firstName}\n`;
+    vCardString += `FN:${data.firstName} ${data.lastName || ""}\n`;
+    if (data.organization) vCardString += `ORG:${data.organization}\n`;
+    if (data.title) vCardString += `TITLE:${data.title}\n`;
+    if (data.phone) vCardString += `TEL;TYPE=WORK,VOICE:${data.phone}\n`;
+    if (data.email) vCardString += `EMAIL:${data.email}\n`;
+    if (data.website) vCardString += `URL:${data.website}\n`;
+    if (data.address || data.city || data.zip || data.country) {
+      vCardString += `ADR;TYPE=WORK:;;${data.address || ""};${data.city || ""};;${data.zip || ""};${data.country || ""}\n`;
+    }
+    vCardString += "END:VCARD";
+    return vCardString;
+}
+
 export function QrVcardForm({ onDataChange }: Props) {
+
   const form = useForm<VCardData>({
     resolver: zodResolver(vCardSchema),
     defaultValues,
+    mode: "onChange"
   });
 
-  const watchedValues = form.watch();
-
   useEffect(() => {
-    onDataChange(formatVCard(form.getValues()));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    const subscription = form.watch(() => {
-      onDataChange(formatVCard(form.getValues()));
+    const subscription = form.watch((values) => {
+      onDataChange(formatVCard(values as VCardData));
     });
+    // Set initial value
+    onDataChange(formatVCard(form.getValues()));
     return () => subscription.unsubscribe();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form, onDataChange]);
 
   return (
