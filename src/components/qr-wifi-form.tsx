@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -41,13 +41,6 @@ export function QrWifiForm({ onDataChange }: Props) {
     mode: "onBlur"
   });
   const { toast } = useToast();
-
-  const watchedValues = form.watch();
-
-  useEffect(() => {
-    const wifiString = formatWifi(watchedValues);
-    onDataChange(wifiString);
-  }, [watchedValues, onDataChange]);
 
   const onSubmit = (data: WifiData) => {
     const wifiString = formatWifi(data);
