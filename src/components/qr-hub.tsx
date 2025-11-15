@@ -57,19 +57,29 @@ export function QrHub() {
     ref.current.innerHTML = "";
     qrCode.append(ref.current);
   }, []);
+  
+  // This useEffect was the source of the infinite loop.
+  // It is now removed. The qrInstance is updated manually.
+  // useEffect(() => {
+  //   if (qrInstance) {
+  //     qrInstance.update(options);
+  //   }
+  // }, [qrInstance, options]);
 
-  useEffect(() => {
-    if (qrInstance) {
-      qrInstance.update(options);
+  const updateQrCode = (newOptions: Partial<QRCodeOptions>) => {
+    const updatedOptions = { ...options, ...newOptions };
+    setOptions(updatedOptions);
+    if(qrInstance) {
+      qrInstance.update(updatedOptions);
     }
-  }, [qrInstance, options]);
+  }
 
   const onDataChange = (data: string) => {
-    setOptions((prev) => ({ ...prev, data }));
+    updateQrCode({ data });
   };
 
   const onStyleChange = (newStyles: Partial<QRCodeOptions>) => {
-    setOptions((prev) => ({ ...prev, ...newStyles }));
+    updateQrCode(newStyles);
   };
 
   const onDownload = (extension: FileExtension) => {
