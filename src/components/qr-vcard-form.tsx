@@ -94,7 +94,7 @@ export function QrVcardForm({ setQrOptions }: Props) {
   useEffect(() => {
     setQrOptions((prev) => ({...prev, data: formatVCard(defaultValues)}));
   }, [setQrOptions]);
-
+  
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -176,7 +176,7 @@ export function QrVcardForm({ setQrOptions }: Props) {
                 <FormField control={form.control} name="title" render={({ field }) => ( <FormItem><FormLabel>Cargo</FormLabel><FormControl><Input placeholder="Tu cargo" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="phone" render={({ field }) => ( <FormItem><FormLabel>Teléfono</FormLabel><FormControl><Input placeholder="+1 123 456 7890" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="email" render={({ field }) => ( <FormItem><FormLabel>Email</FormLabel><FormControl><Input placeholder="email@example.com" {...field} /></FormControl><FormMessage /></FormItem> )} />
-                <FormField control={form.control} name="website" render={({ field }) => ( <FormItem><FormLabel>Sitio Web</FormLabel><FormControl><Input placeholder="https://example.com" {...field} /></FormControl><FormMessage /></FormMessage /></FormItem> )} />
+                <FormField control={form.control} name="website" render={({ field }) => ( <FormItem><FormLabel>Sitio Web</FormLabel><FormControl><Input placeholder="https://example.com" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <FormField control={form.control} name="address" render={({ field }) => ( <FormItem><FormLabel>Dirección</FormLabel><FormControl><Textarea placeholder="123 Calle Falsa" {...field} /></FormControl><FormMessage /></FormItem> )} />
                 <div className="grid grid-cols-2 gap-4">
                   <FormField control={form.control} name="city" render={({ field }) => ( <FormItem><FormLabel>Ciudad</FormLabel><FormControl><Input placeholder="Springfield" {...field} /></FormControl><FormMessage /></FormItem> )} />
