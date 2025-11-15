@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React, { useRef, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -90,6 +90,13 @@ export function QrVcardForm({ setQrOptions }: Props) {
   });
   const photoInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    // Set initial QR code value when the component mounts
+    setQrOptions((prev) => ({ ...prev, data: formatVCard(defaultValues) }));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

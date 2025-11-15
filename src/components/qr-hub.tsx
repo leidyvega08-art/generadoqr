@@ -112,11 +112,12 @@ export function QrHub() {
   
   const handleTabChange = (value: string) => {
     setQrType(value);
-    if (value === 'url') {
-      onDataChange("https://firebasestudio.com");
-    } else if (value === 'vcard') {
-      onDataChange(formatVCard(vCardDefaultValues));
-    }
+    // This logic caused the infinite loop. It will be handled inside the components.
+    // if (value === 'url') {
+    //   onDataChange("https://firebasestudio.com");
+    // } else if (value === 'vcard') {
+    //   onDataChange(formatVCard(vCardDefaultValues));
+    // }
   }
 
   return (
