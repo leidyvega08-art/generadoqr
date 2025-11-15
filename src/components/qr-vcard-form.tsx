@@ -104,14 +104,14 @@ export function QrVcardForm({ onDataChange }: Props) {
       }
       const reader = new FileReader();
       reader.onload = (event) => {
-        form.setValue("photo", event.target?.result as string);
+        form.setValue("photo", event.target?.result as string, { shouldDirty: true, shouldValidate: true });
       };
       reader.readAsDataURL(file);
     }
   };
 
   const removePhoto = () => {
-    form.setValue("photo", "");
+    form.setValue("photo", "", { shouldDirty: true, shouldValidate: true });
     if (photoInputRef.current) {
         photoInputRef.current.value = "";
     }
