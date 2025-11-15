@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useCallback } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -81,7 +81,7 @@ const formatVCard = (data: VCardData): string => {
   return vCardString;
 };
 
-export function QrVcardForm({ onDataChange }: Props) {
+export function QrVcardForm({ onDataChange: onDataChangeProp }: Props) {
   const form = useForm<VCardData>({
     resolver: zodResolver(vCardSchema),
     defaultValues,
@@ -89,6 +89,8 @@ export function QrVcardForm({ onDataChange }: Props) {
   });
   const photoInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
+  
+  const onDataChange = useCallback(onDataChangeProp, [onDataChangeProp]);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -117,15 +119,14 @@ export function QrVcardForm({ onDataChange }: Props) {
   };
 
   useEffect(() => {
-    onDataChange(formatVCard(form.getValues()));
-
+    onDataChange(formatVCard(defaultValues));
     const subscription = form.watch((values) => {
       onDataChange(formatVCard(values as VCardData));
     });
     
     return () => subscription.unsubscribe();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [onDataChange]);
 
 
   return (
