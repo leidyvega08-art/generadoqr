@@ -69,7 +69,7 @@ const formatVCard = (data: VCardData): string => {
   if (data.address || data.city || data.zip || data.country) {
     vCardString += `ADR;TYPE=WORK:;;${data.address || ""};${data.city || ""};;${data.zip || ""};${data.country || ""}\n`;
   }
-  if (data.photo) {
+  if (data.photo && data.photo.includes(',')) {
     vCardString += `PHOTO;ENCODING=b;TYPE=JPEG:${data.photo.split(',')[1]}\n`;
   }
   if (data.linkedin) vCardString += `X-SOCIALPROFILE;type=linkedin:${data.linkedin}\n`;
@@ -117,13 +117,15 @@ export function QrVcardForm({ onDataChange }: Props) {
   };
 
   useEffect(() => {
+    onDataChange(formatVCard(form.getValues()));
+
     const subscription = form.watch((values) => {
       onDataChange(formatVCard(values as VCardData));
     });
-    onDataChange(formatVCard(defaultValues));
+    
     return () => subscription.unsubscribe();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [form.watch]);
+  }, []);
 
 
   return (
