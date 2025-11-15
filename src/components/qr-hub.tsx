@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { QrUrlForm } from "./qr-url-form";
-import { QrVcardForm } from "./qr-vcard-form";
+import { QrVcardForm, formatVCard, defaultValues as vCardDefaultValues } from "./qr-vcard-form";
 import { QrStyleOptions } from "./qr-style-options";
 import { useToast } from "@/hooks/use-toast";
 
@@ -109,11 +109,20 @@ export function QrHub() {
       })
     }
   };
+  
+  const handleTabChange = (value: string) => {
+    setQrType(value);
+    if (value === 'url') {
+      onDataChange("https://firebasestudio.com");
+    } else if (value === 'vcard') {
+      onDataChange(formatVCard(vCardDefaultValues));
+    }
+  }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 sm:p-6">
       <div className="lg:col-span-1 space-y-6">
-        <Tabs value={qrType} onValueChange={setQrType} className="w-full">
+        <Tabs value={qrType} onValueChange={handleTabChange} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="url">URL/Texto</TabsTrigger>
             <TabsTrigger value="vcard">vCard</TabsTrigger>

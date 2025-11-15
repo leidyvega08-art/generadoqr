@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useRef } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -38,7 +38,7 @@ const vCardSchema = z.object({
 
 type VCardData = z.infer<typeof vCardSchema>;
 
-const defaultValues: VCardData = {
+export const defaultValues: VCardData = {
   firstName: "John",
   lastName: "Doe",
   photo: "",
@@ -57,7 +57,7 @@ const defaultValues: VCardData = {
   facebook: "",
 };
 
-const formatVCard = (data: VCardData): string => {
+export const formatVCard = (data: VCardData): string => {
   let vCardString = "BEGIN:VCARD\nVERSION:3.0\n";
   vCardString += `N:${data.lastName || ""};${data.firstName}\n`;
   vCardString += `FN:${data.firstName} ${data.lastName || ""}\n`;
@@ -89,11 +89,6 @@ export function QrVcardForm({ onDataChange }: Props) {
   });
   const photoInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
-
-  useEffect(() => {
-    onDataChange(formatVCard(defaultValues));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
