@@ -48,7 +48,6 @@ export function QrHub() {
   const [options, setOptions] = useState<QRCodeOptions>(defaultOptions);
   const [qrInstance, setQrInstance] = useState<QRCodeStyling | null>(null);
   const ref = useRef<HTMLDivElement>(null);
-  const [qrType, setQrType] = useState("url");
   const { toast } = useToast();
 
   useEffect(() => {
@@ -64,6 +63,10 @@ export function QrHub() {
       qrInstance.update(options);
     }
   }, [qrInstance, options]);
+
+  const onDataChange = (data: string) => {
+    setOptions((prev) => ({ ...prev, data }));
+  };
 
   const onStyleChange = (newStyles: Partial<QRCodeOptions>) => {
     setOptions((prev) => ({ ...prev, ...newStyles }));
@@ -105,22 +108,26 @@ export function QrHub() {
   };
   
   const handleTabChange = (value: string) => {
-    setQrType(value);
+    if (value === 'url') {
+      onDataChange("https://firebasestudio.com");
+    } else {
+      onDataChange(formatVCard(vCardDefaultValues));
+    }
   }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 sm:p-6">
       <div className="lg:col-span-1 space-y-6">
-        <Tabs value={qrType} onValueChange={handleTabChange} className="w-full">
+        <Tabs defaultValue="url" onValueChange={handleTabChange} className="w-full">
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="url">URL/Texto</TabsTrigger>
             <TabsTrigger value="vcard">vCard</TabsTrigger>
           </TabsList>
           <TabsContent value="url">
-            <QrUrlForm setQrOptions={setOptions} />
+            <QrUrlForm onDataChange={onDataChange} />
           </TabsContent>
           <TabsContent value="vcard">
-            <QrVcardForm setQrOptions={setOptions} />
+            <QrVcardForm onDataChange={onDataChange} />
           </TabsContent>
         </Tabs>
         

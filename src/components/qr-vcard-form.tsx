@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
+import React, { useRef } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,10 +12,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Upload, X, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import type { Options as QRCodeOptions } from "qr-code-styling";
 
 type Props = {
-  setQrOptions: React.Dispatch<React.SetStateAction<QRCodeOptions>>;
+  onDataChange: (data: string) => void;
 };
 
 const vCardSchema = z.object({
@@ -82,7 +81,7 @@ export const formatVCard = (data: VCardData): string => {
   return vCardString;
 };
 
-export function QrVcardForm({ setQrOptions }: Props) {
+export function QrVcardForm({ onDataChange }: Props) {
   const form = useForm<VCardData>({
     resolver: zodResolver(vCardSchema),
     defaultValues,
@@ -91,10 +90,6 @@ export function QrVcardForm({ setQrOptions }: Props) {
   const photoInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    setQrOptions((prev) => ({...prev, data: formatVCard(defaultValues)}));
-  }, [setQrOptions]);
-  
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -123,7 +118,7 @@ export function QrVcardForm({ setQrOptions }: Props) {
   
   const onSubmit = (data: VCardData) => {
     const vCardString = formatVCard(data);
-    setQrOptions((prev) => ({...prev, data: vCardString}));
+    onDataChange(vCardString);
     toast({
       title: "QR Actualizado",
       description: "El código QR se ha actualizado con tu información.",
