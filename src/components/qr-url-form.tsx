@@ -13,11 +13,11 @@ type Props = {
 const defaultUrl = "https://firebasestudio.com";
 
 export function QrUrlForm({ setQrOptions }: Props) {
+  
   useEffect(() => {
     setQrOptions((prev) => ({...prev, data: defaultUrl}));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-  
+  }, [setQrOptions]);
+
   const onDataChange = (data: string) => {
     setQrOptions((prev) => ({...prev, data: data || defaultUrl}));
   }

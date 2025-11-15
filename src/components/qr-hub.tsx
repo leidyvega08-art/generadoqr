@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { QrUrlForm } from "./qr-url-form";
-import { QrVcardForm } from "./qr-vcard-form";
+import { QrVcardForm, formatVCard, defaultValues as vCardDefaultValues } from "./qr-vcard-form";
 import { QrStyleOptions } from "./qr-style-options";
 import { useToast } from "@/hooks/use-toast";
 
@@ -57,7 +57,6 @@ export function QrHub() {
     setQrInstance(qrCode);
     ref.current.innerHTML = "";
     qrCode.append(ref.current);
-  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
