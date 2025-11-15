@@ -12,9 +12,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Upload, X, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import type { Options as QRCodeOptions } from "qr-code-styling";
 
 type Props = {
-  onDataChange: (data: string) => void;
+  setQrOptions: React.Dispatch<React.SetStateAction<QRCodeOptions>>;
 };
 
 const vCardSchema = z.object({
@@ -81,7 +82,7 @@ export const formatVCard = (data: VCardData): string => {
   return vCardString;
 };
 
-export function QrVcardForm({ onDataChange }: Props) {
+export function QrVcardForm({ setQrOptions }: Props) {
   const form = useForm<VCardData>({
     resolver: zodResolver(vCardSchema),
     defaultValues,
@@ -117,7 +118,8 @@ export function QrVcardForm({ onDataChange }: Props) {
   };
   
   const onSubmit = (data: VCardData) => {
-    onDataChange(formatVCard(data));
+    const vCardString = formatVCard(data);
+    setQrOptions((prev) => ({...prev, data: vCardString}));
     toast({
       title: "QR Actualizado",
       description: "El código QR se ha actualizado con tu información.",

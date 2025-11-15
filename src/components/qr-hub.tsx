@@ -131,7 +131,7 @@ export function QrHub() {
             <QrUrlForm onDataChange={onDataChange} />
           </TabsContent>
           <TabsContent value="vcard">
-            <QrVcardForm onDataChange={onDataChange} />
+            <QrVcardForm setQrOptions={setOptions} />
           </TabsContent>
         </Tabs>
         
