@@ -9,9 +9,11 @@ type Props = {
   onDataChange: (data: string) => void;
 };
 
+const defaultUrl = "https://firebasestudio.com";
+
 export function QrUrlForm({ onDataChange }: Props) {
   useEffect(() => {
-    onDataChange("https://firebasestudio.com");
+    onDataChange(defaultUrl);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   
@@ -26,9 +28,9 @@ export function QrUrlForm({ onDataChange }: Props) {
           <Label htmlFor="url" className="sr-only">Tu URL o texto aquí</Label>
           <Input 
             id="url" 
-            placeholder="https://firebasestudio.com"
-            onChange={(e) => onDataChange(e.target.value)}
-            defaultValue="https://firebasestudio.com"
+            placeholder={defaultUrl}
+            onChange={(e) => onDataChange(e.target.value || defaultUrl)}
+            defaultValue={defaultUrl}
           />
         </div>
       </CardContent>

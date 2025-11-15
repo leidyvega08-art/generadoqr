@@ -70,7 +70,6 @@ const formatVCard = (data: VCardData): string => {
     vCardString += `ADR;TYPE=WORK:;;${data.address || ""};${data.city || ""};;${data.zip || ""};${data.country || ""}\n`;
   }
   if (data.photo) {
-    // Adds photo to vCard. Assumes data URI starts with 'data:image/jpeg;base64,' or similar.
     vCardString += `PHOTO;ENCODING=b;TYPE=JPEG:${data.photo.split(',')[1]}\n`;
   }
   if (data.linkedin) vCardString += `X-SOCIALPROFILE;type=linkedin:${data.linkedin}\n`;
@@ -86,7 +85,7 @@ export function QrVcardForm({ onDataChange }: Props) {
   const form = useForm<VCardData>({
     resolver: zodResolver(vCardSchema),
     defaultValues,
-    mode: "onChange"
+    mode: "onBlur"
   });
   const photoInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
@@ -121,10 +120,10 @@ export function QrVcardForm({ onDataChange }: Props) {
     const subscription = form.watch((values) => {
       onDataChange(formatVCard(values as VCardData));
     });
-    onDataChange(formatVCard(form.getValues()));
+    onDataChange(formatVCard(defaultValues));
     return () => subscription.unsubscribe();
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [form.watch]);
 
 
   return (
