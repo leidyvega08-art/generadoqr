@@ -81,7 +81,7 @@ const formatVCard = (data: VCardData): string => {
   return vCardString;
 };
 
-export function QrVcardForm({ onDataChange: onDataChangeProp }: Props) {
+export function QrVcardForm({ onDataChange }: Props) {
   const form = useForm<VCardData>({
     resolver: zodResolver(vCardSchema),
     defaultValues,
@@ -90,7 +90,7 @@ export function QrVcardForm({ onDataChange: onDataChangeProp }: Props) {
   const photoInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
   
-  const onDataChange = useCallback(onDataChangeProp, [onDataChangeProp]);
+  const onDataChangeStable = useCallback(onDataChange, []);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -119,14 +119,16 @@ export function QrVcardForm({ onDataChange: onDataChangeProp }: Props) {
   };
 
   useEffect(() => {
-    onDataChange(formatVCard(defaultValues));
-    const subscription = form.watch((values) => {
-      onDataChange(formatVCard(values as VCardData));
-    });
-    
-    return () => subscription.unsubscribe();
+    onDataChangeStable(formatVCard(defaultValues));
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onDataChange]);
+  }, []);
+
+  useEffect(() => {
+    const subscription = form.watch((values) => {
+      onDataChangeStable(formatVCard(values as VCardData));
+    });
+    return () => subscription.unsubscribe();
+  }, [form.watch, onDataChangeStable]);
 
 
   return (
