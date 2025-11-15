@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -83,13 +83,13 @@ export function QrVcardForm({ onDataChange }: Props) {
     mode: "onBlur"
   });
   const { toast } = useToast();
-  
+
   const onSubmit = (data: VCardData) => {
     const vCardString = formatVCard(data);
     onDataChange(vCardString);
     toast({
       title: "QR Actualizado",
-      description: "El código QR se ha actualizado con tu información.",
+      description: "El código QR se ha actualizado con tu información de contacto.",
     });
   };
 

@@ -3,8 +3,8 @@ import './globals.css';
 import { Toaster } from '@/components/ui/toaster';
 
 export const metadata: Metadata = {
-  title: 'QR Hub',
-  description: 'Genera y personaliza códigos QR fácilmente.',
+  title: 'QR Hub | Generador de Códigos QR Gratis y Personalizados',
+  description: 'Crea, personaliza y descarga códigos QR gratis para URL, texto, vCard (tarjetas de contacto) y redes WiFi. Tu herramienta online, fácil y rápida.',
 };
 
 export default function RootLayout({

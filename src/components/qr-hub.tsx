@@ -13,6 +13,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { QrUrlForm } from "./qr-url-form";
 import { QrVcardForm, formatVCard, defaultValues as vCardDefaultValues } from "./qr-vcard-form";
+import { QrWifiForm, formatWifi, defaultValues as wifiDefaultValues } from "./qr-wifi-form";
 import { QrStyleOptions } from "./qr-style-options";
 import { useToast } from "@/hooks/use-toast";
 
@@ -57,31 +58,23 @@ export function QrHub() {
     ref.current.innerHTML = "";
     qrCode.append(ref.current);
   }, []);
-  
-  // This useEffect was the source of the infinite loop.
-  // It is now removed. The qrInstance is updated manually.
-  // useEffect(() => {
-  //   if (qrInstance) {
-  //     qrInstance.update(options);
-  //   }
-  // }, [qrInstance, options]);
 
   const updateQrCode = (newOptions: Partial<QRCodeOptions>) => {
     const updatedOptions = { ...options, ...newOptions };
     setOptions(updatedOptions);
-    if(qrInstance) {
+    if (qrInstance) {
       qrInstance.update(updatedOptions);
     }
-  }
+  };
 
   const onDataChange = (data: string) => {
     updateQrCode({ data });
   };
-
+  
   const onStyleChange = (newStyles: Partial<QRCodeOptions>) => {
     updateQrCode(newStyles);
   };
-
+  
   const onDownload = (extension: FileExtension) => {
     if (!qrInstance) return;
     qrInstance.download({ name: "qr-code", extension });
@@ -116,12 +109,14 @@ export function QrHub() {
       })
     }
   };
-  
+
   const handleTabChange = (value: string) => {
     if (value === 'url') {
       onDataChange("https://firebasestudio.com");
-    } else {
+    } else if (value === 'vcard') {
       onDataChange(formatVCard(vCardDefaultValues));
+    } else if (value === 'wifi') {
+      onDataChange(formatWifi(wifiDefaultValues));
     }
   }
 
@@ -129,15 +124,19 @@ export function QrHub() {
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 p-4 sm:p-6">
       <div className="lg:col-span-1 space-y-6">
         <Tabs defaultValue="url" onValueChange={handleTabChange} className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-3">
             <TabsTrigger value="url">URL/Texto</TabsTrigger>
             <TabsTrigger value="vcard">vCard</TabsTrigger>
+            <TabsTrigger value="wifi">WiFi</TabsTrigger>
           </TabsList>
           <TabsContent value="url">
             <QrUrlForm onDataChange={onDataChange} />
           </TabsContent>
           <TabsContent value="vcard">
             <QrVcardForm onDataChange={onDataChange} />
+          </TabsContent>
+          <TabsContent value="wifi">
+            <QrWifiForm onDataChange={onDataChange} />
           </TabsContent>
         </Tabs>
         
