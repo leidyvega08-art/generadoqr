@@ -4,19 +4,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
 import React, { useEffect } from "react";
+import type { Options as QRCodeOptions } from "qr-code-styling";
 
 type Props = {
-  onDataChange: (data: string) => void;
+  setQrOptions: React.Dispatch<React.SetStateAction<QRCodeOptions>>;
 };
 
 const defaultUrl = "https://firebasestudio.com";
 
-export function QrUrlForm({ onDataChange }: Props) {
+export function QrUrlForm({ setQrOptions }: Props) {
   useEffect(() => {
-    onDataChange(defaultUrl);
+    setQrOptions((prev) => ({...prev, data: defaultUrl}));
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   
+  const onDataChange = (data: string) => {
+    setQrOptions((prev) => ({...prev, data: data || defaultUrl}));
+  }
+
   return (
     <Card className="border-none shadow-none">
       <CardHeader>
@@ -29,7 +34,7 @@ export function QrUrlForm({ onDataChange }: Props) {
           <Input 
             id="url" 
             placeholder={defaultUrl}
-            onChange={(e) => onDataChange(e.target.value || defaultUrl)}
+            onChange={(e) => onDataChange(e.target.value)}
             defaultValue={defaultUrl}
           />
         </div>

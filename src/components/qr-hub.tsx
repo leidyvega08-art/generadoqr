@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { QrUrlForm } from "./qr-url-form";
-import { QrVcardForm, formatVCard, defaultValues as vCardDefaultValues } from "./qr-vcard-form";
+import { QrVcardForm } from "./qr-vcard-form";
 import { QrStyleOptions } from "./qr-style-options";
 import { useToast } from "@/hooks/use-toast";
 
@@ -52,12 +52,11 @@ export function QrHub() {
   const { toast } = useToast();
 
   useEffect(() => {
-    if (ref.current) {
-      const qrCode = new QRCodeStyling(options);
-      setQrInstance(qrCode);
-      ref.current.innerHTML = "";
-      qrCode.append(ref.current);
-    }
+    if (!ref.current) return;
+    const qrCode = new QRCodeStyling(options);
+    setQrInstance(qrCode);
+    ref.current.innerHTML = "";
+    qrCode.append(ref.current);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -66,10 +65,6 @@ export function QrHub() {
       qrInstance.update(options);
     }
   }, [qrInstance, options]);
-
-  const onDataChange = (data: string) => {
-    setOptions((prev) => ({ ...prev, data }));
-  };
 
   const onStyleChange = (newStyles: Partial<QRCodeOptions>) => {
     setOptions((prev) => ({ ...prev, ...newStyles }));
@@ -112,12 +107,6 @@ export function QrHub() {
   
   const handleTabChange = (value: string) => {
     setQrType(value);
-    // This logic caused the infinite loop. It will be handled inside the components.
-    // if (value === 'url') {
-    //   onDataChange("https://firebasestudio.com");
-    // } else if (value === 'vcard') {
-    //   onDataChange(formatVCard(vCardDefaultValues));
-    // }
   }
 
   return (
@@ -129,7 +118,7 @@ export function QrHub() {
             <TabsTrigger value="vcard">vCard</TabsTrigger>
           </TabsList>
           <TabsContent value="url">
-            <QrUrlForm onDataChange={onDataChange} />
+            <QrUrlForm setQrOptions={setOptions} />
           </TabsContent>
           <TabsContent value="vcard">
             <QrVcardForm setQrOptions={setOptions} />
