@@ -201,5 +201,3 @@ export function QrVcardForm({ onDataChange }: Props) {
     </Form>
   );
 }
-
-    
