@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef, useCallback } from "react";
+import React, { useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,7 +10,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { Upload, X } from "lucide-react";
+import { Upload, X, RefreshCw } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 type Props = {
@@ -89,8 +89,11 @@ export function QrVcardForm({ onDataChange }: Props) {
   });
   const photoInputRef = useRef<HTMLInputElement>(null);
   const { toast } = useToast();
-  
-  const onDataChangeStable = useCallback(onDataChange, []);
+
+  useEffect(() => {
+    onDataChange(formatVCard(defaultValues));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -117,30 +120,25 @@ export function QrVcardForm({ onDataChange }: Props) {
         photoInputRef.current.value = "";
     }
   };
-
-  useEffect(() => {
-    onDataChangeStable(formatVCard(defaultValues));
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    const subscription = form.watch((values) => {
-      onDataChangeStable(formatVCard(values as VCardData));
-    });
-    return () => subscription.unsubscribe();
-  }, [form.watch, onDataChangeStable]);
-
+  
+  const onSubmit = (data: VCardData) => {
+    onDataChange(formatVCard(data));
+    toast({
+      title: "QR Actualizado",
+      description: "El código QR se ha actualizado con tu información.",
+    })
+  };
 
   return (
     <Form {...form}>
-      <form>
+      <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
         <Card className="border-none shadow-none">
           <CardHeader>
             <CardTitle>vCard</CardTitle>
             <CardDescription>Crea un QR con tu información de contacto.</CardDescription>
           </CardHeader>
           <CardContent>
-            <ScrollArea className="h-[400px] pr-4">
+            <ScrollArea className="h-[350px] pr-4">
               <div className="space-y-4">
                 <div className="grid grid-cols-2 gap-4">
                   <FormField control={form.control} name="firstName" render={({ field }) => ( <FormItem><FormLabel>Nombre</FormLabel><FormControl><Input placeholder="John" {...field} /></FormControl><FormMessage /></FormItem> )} />
@@ -154,14 +152,14 @@ export function QrVcardForm({ onDataChange }: Props) {
                       <FormLabel>Foto de perfil (máx 1MB)</FormLabel>
                       <FormControl>
                         <div className="flex items-center gap-2">
-                           <Button variant="outline" size="sm" onClick={() => photoInputRef.current?.click()}>
+                           <Button type="button" variant="outline" size="sm" onClick={() => photoInputRef.current?.click()}>
                               <Upload className="mr-2 h-4 w-4" />
                               Seleccionar
                           </Button>
                           {field.value && (
                             <div className="flex items-center gap-2">
                               <img src={field.value} alt="Previsualización" className="w-10 h-10 object-contain border rounded-md p-1"/>
-                              <Button variant="ghost" size="icon" onClick={removePhoto}>
+                              <Button type="button" variant="ghost" size="icon" onClick={removePhoto}>
                                   <X className="h-4 w-4" />
                               </Button>
                             </div>
@@ -193,7 +191,15 @@ export function QrVcardForm({ onDataChange }: Props) {
             </ScrollArea>
           </CardContent>
         </Card>
+        <div className="px-6">
+          <Button type="submit" className="w-full">
+            <RefreshCw className="mr-2 h-4 w-4" />
+            Generar / Actualizar QR
+          </Button>
+        </div>
       </form>
     </Form>
   );
 }
+
+    
